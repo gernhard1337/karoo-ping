@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 class PingCodecTest {
 
     @Test
-    fun `encode then decode round-trips all fields`() {
+    fun encodeThenDecodeRoundTripsAllFields() {
         val message = ProtocolMessage(
             type = MessageType.PING,
             senderHash = 0x1A2B3C4D,
@@ -22,7 +22,7 @@ class PingCodecTest {
     }
 
     @Test
-    fun `encode then decode round-trips without optional nickname`() {
+    fun encodeThenDecodeRoundTripsWithoutOptionalNickname() {
         val message = ProtocolMessage(
             type = MessageType.PING,
             senderHash = 7,
@@ -35,7 +35,7 @@ class PingCodecTest {
     }
 
     @Test
-    fun `sequenceId at max value round-trips`() {
+    fun sequenceIdAtMaxValueRoundTrips() {
         val message = ProtocolMessage(type = MessageType.PING, senderHash = 1, sequenceId = 0xFFFF)
 
         val decoded = PingCodec.decode(PingCodec.encode(message))
@@ -44,21 +44,21 @@ class PingCodecTest {
     }
 
     @Test
-    fun `decode returns null for payload without magic byte`() {
+    fun decodeReturnsNullForPayloadWithoutMagicByte() {
         val garbage = byteArrayOf(0x00, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00)
 
         assertNull(PingCodec.decode(garbage))
     }
 
     @Test
-    fun `decode returns null for payload shorter than the header`() {
+    fun decodeReturnsNullForPayloadShorterThanTheHeader() {
         val tooShort = byteArrayOf(0x4B, 0x01, 0x01)
 
         assertNull(PingCodec.decode(tooShort))
     }
 
     @Test
-    fun `decode falls back to UNKNOWN message type instead of discarding the message`() {
+    fun decodeFallsBackToUnknownMessageTypeInsteadOfDiscardingTheMessage() {
         val message = ProtocolMessage(type = MessageType.PING, senderHash = 9, sequenceId = 1, nickname = "Ana")
         val bytes = PingCodec.encode(message)
         // Overwrite the message-type byte (offset 2) with a value no current enum entry uses.
@@ -71,7 +71,7 @@ class PingCodecTest {
     }
 
     @Test
-    fun `decode skips an unknown trailing field instead of crashing`() {
+    fun decodeSkipsAnUnknownTrailingFieldInsteadOfCrashing() {
         val message = ProtocolMessage(type = MessageType.PING, senderHash = 3, sequenceId = 5, nickname = "Bo")
         val withUnknownField = PingCodec.encode(message) +
             byteArrayOf(0x50 /* unregistered field type */, 0x02, 0xAA.toByte(), 0xBB.toByte())
@@ -82,7 +82,7 @@ class PingCodecTest {
     }
 
     @Test
-    fun `old sender to new receiver - payload without reserved ROOM_ID field still decodes`() {
+    fun oldSenderToNewReceiverPayloadWithoutReservedRoomIdFieldStillDecodes() {
         // v1 never emits ROOM_ID, so a plain encode() already represents an "old" sender.
         val oldStylePayload = PingCodec.encode(
             ProtocolMessage(type = MessageType.PING, senderHash = 11, sequenceId = 2, nickname = "Mo"),
@@ -95,7 +95,7 @@ class PingCodecTest {
     }
 
     @Test
-    fun `new sender to old-style decoding - unrecognized ROOM_ID field is ignored, known fields still parse`() {
+    fun newSenderToOldStyleDecodingUnrecognizedRoomIdFieldIsIgnoredKnownFieldsStillParse() {
         val base = ProtocolMessage(type = MessageType.PING, senderHash = 22, sequenceId = 8, nickname = "Eve")
         val roomIdValue = "room-42".toByteArray()
         val newStylePayload = PingCodec.encode(base) +
@@ -109,7 +109,7 @@ class PingCodecTest {
     }
 
     @Test
-    fun `negative senderHash round-trips via unsigned byte packing`() {
+    fun negativeSenderHashRoundTripsViaUnsignedBytePacking() {
         val message = ProtocolMessage(type = MessageType.PING, senderHash = -1, sequenceId = 3)
 
         val decoded = PingCodec.decode(PingCodec.encode(message))

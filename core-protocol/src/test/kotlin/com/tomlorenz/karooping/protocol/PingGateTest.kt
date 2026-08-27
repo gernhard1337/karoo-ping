@@ -7,14 +7,14 @@ import kotlin.test.assertTrue
 class PingGateTest {
 
     @Test
-    fun `first ping from a sender is accepted`() {
+    fun firstPingFromASenderIsAccepted() {
         val gate = PingGate(cooldownMillis = 10_000, clock = { 0L })
 
         assertTrue(gate.shouldAccept(senderHash = 1, sequenceId = 1))
     }
 
     @Test
-    fun `repeated advertisement of the same sequenceId is deduped`() {
+    fun repeatedAdvertisementOfTheSameSequenceIdIsDeduped() {
         val gate = PingGate(cooldownMillis = 10_000, clock = { 0L })
 
         assertTrue(gate.shouldAccept(senderHash = 1, sequenceId = 1))
@@ -23,7 +23,7 @@ class PingGateTest {
     }
 
     @Test
-    fun `new sequenceId from same sender within cooldown is rejected`() {
+    fun newSequenceIdFromSameSenderWithinCooldownIsRejected() {
         var now = 0L
         val gate = PingGate(cooldownMillis = 10_000, clock = { now })
 
@@ -33,7 +33,7 @@ class PingGateTest {
     }
 
     @Test
-    fun `new sequenceId from same sender after cooldown elapses is accepted`() {
+    fun newSequenceIdFromSameSenderAfterCooldownElapsesIsAccepted() {
         var now = 0L
         val gate = PingGate(cooldownMillis = 10_000, clock = { now })
 
@@ -43,7 +43,7 @@ class PingGateTest {
     }
 
     @Test
-    fun `cooldown is tracked independently per sender`() {
+    fun cooldownIsTrackedIndependentlyPerSender() {
         val gate = PingGate(cooldownMillis = 10_000, clock = { 0L })
 
         assertTrue(gate.shouldAccept(senderHash = 1, sequenceId = 1))
